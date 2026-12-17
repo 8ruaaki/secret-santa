@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#b3122e" />
+  <title>北極通販 〜本当に欲しいものが届く店〜</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ 固定ヘッダー ============ -->
+  <header class="site-header">
+    <button class="logo" type="button" aria-label="北極通販">
+      <span class="logo-mark">❄</span>
+      <span class="logo-text">北極通販<small>NORTH POLE MART</small></span>
+    </button>
+    <div class="header-right">
+      <div class="wallet" id="wallet" aria-live="polite">
+        <span class="wallet-label">所持</span>
+        <span class="wallet-coins" id="walletCoins"></span>
+      </div>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="カートを見る">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.6 3H21l-2.2 8.2a2 2 0 0 1-1.9 1.5H8.3a2 2 0 0 1-2-1.6L4.1 2H1V0h4.7l.5 2"/></svg>
+        <span class="cart-badge" id="cartBadge" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ============ 画面① 初回限定キャンペーン ============ -->
+    <section class="screen is-active" id="screen-lp" aria-label="初回限定キャンペーン">
+      <div class="campaign-banner">🎄 年に一度の特大キャンペーン開催中 🎄</div>
+
+      <div class="lp-inner">
+        <h1 class="lp-title">
+          <span class="lp-title-sub">全品<em>1</em>コインセール！</span>
+          <span class="lp-title-main">初回限定 <strong>3</strong>サンタコイン進呈</span>
+        </h1>
+
+        <div class="countdown" id="countdown">
+          <span class="countdown-label">セール終了まで</span>
+          <span class="countdown-time" id="countdownTime">--日 --:--:--</span>
+        </div>
+
+        <!-- サンタのメインビジュアル枠（images/santa_hero.png） -->
+        <div class="img-slot hero-slot" data-img="santaHero" data-fallback="🎅"></div>
+
+        <div class="santa-talk">
+          <div class="santa-avatar" aria-hidden="true">🎅</div>
+          <p class="bubble">
+            いらっしゃいませ！北極通販のサンタです。ただいま『全品1コインセール』開催中につき、今だけお買い物に使える<b>3サンタコイン</b>をプレゼント中じゃ。気になる“気持ち”を自由にカートに入れていくがよい！
+          </p>
+        </div>
+
+        <ul class="rules">
+          <li><span class="rule-ico">🪙</span><span><b>全品1サンタコイン</b>（3つ分、好きなお買い物ができます）</span></li>
+          <li><span class="rule-ico">📦</span><span>同じ商品の<b>「まとめ買い」もOK</b>（1つの気持ちに全ツッパも歓迎！）</span></li>
+          <li><span class="rule-ico">🎁</span><span>お届けの中身は<b>シークレット</b>（後日「サンタの使者」が置き配でお届けします）</span></li>
+        </ul>
+
+        <p class="note">※現金・クレジットカードは一切不要です。お支払いは無料（サンタ負担）となります。</p>
+
+        <button class="btn btn-primary btn-xl" id="enterBtn" type="button">
+          3サンタコインを受け取って入店する
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 画面② 商品一覧 ============ -->
+    <section class="screen" id="screen-shop" aria-label="商品一覧">
+      <div class="shop-head">
+        <h2 class="section-title">本日のセール品 <span>全16点・すべて 1🪙</span></h2>
+        <p class="shop-lead">気になる“気持ち”をカートへ。同じ商品を何個でもどうぞ。</p>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="bottom-bar" id="bottomBar">
+        <button class="btn btn-primary btn-block" id="toCartBtn" type="button">
+          カートを確認する（<span id="usedCount">0</span> / 3コイン使用）
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 画面③ カート・レジ ============ -->
+    <section class="screen" id="screen-cart" aria-label="カート・レジ">
+      <div class="page-pad">
+        <button class="back-link" id="backToShop" type="button">‹ お買い物を続ける</button>
+        <h2 class="section-title">ショッピングカート</h2>
+
+        <div class="remain-notice" id="remainNotice" hidden>
+          <p>🎅 あと<b id="remainCount">0</b>コイン残っています！</p>
+          <div class="remain-actions">
+            <button class="btn btn-ghost btn-sm" id="addMoreBtn" type="button">商品を追加する</button>
+            <button class="btn btn-outline btn-sm" id="proceedBtn" type="button">このまま進む</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">ご注文内容</h3>
+          <ul class="cart-list" id="cartList"></ul>
+          <p class="cart-empty" id="cartEmpty" hidden>カートは空です。気になる“気持ち”を選んでください。</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">お支払い情報</h3>
+          <dl class="pay-table">
+            <div><dt>合計金額</dt><dd><b id="totalCoins">0</b> サンタコイン</dd></div>
+            <div><dt>現金決済</dt><dd>0円</dd></div>
+            <div><dt>お支払い</dt><dd>サンタ負担（無料）</dd></div>
+          </dl>
+        </div>
+
+        <div class="card" id="hintCard">
+          <h3 class="card-title">配送のヒント <span class="optional">任意</span></h3>
+          <label class="field-label" for="messageInput">今年いちばん頑張ったこと（または、ちょっとお疲れなこと）をひと言教えてください（任意）</label>
+          <textarea id="messageInput" rows="3" maxlength="200" placeholder="例：新しい案件をなんとか乗り切った！"></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 200</div>
+        </div>
+
+        <button class="btn btn-primary btn-xl" id="submitBtn" type="button">この内容で注文を確定する</button>
+        <p class="note center">※ご注文確定後の変更はできません。</p>
+      </div>
+    </section>
+
+    <!-- ============ 画面④ 注文完了 ============ -->
+    <section class="screen" id="screen-done" aria-label="注文完了">
+      <div class="page-pad">
+        <div class="done-check" aria-hidden="true">✓</div>
+        <h2 class="done-title">ご注文ありがとうございます！<br />お届けの準備に入ります。</h2>
+
+        <!-- 発送準備中のサンタ枠（images/order_complete.png） -->
+        <div class="img-slot done-slot" data-img="orderComplete" data-fallback="🛷"></div>
+
+        <div class="card receipt">
+          <h3 class="card-title">ご注文明細</h3>
+          <dl class="receipt-table">
+            <div><dt>注文番号</dt><dd id="doneOrderId">-</dd></div>
+            <div><dt>ステータス</dt><dd><span class="status-chip">発送準備中</span>（中身はシークレット）</dd></div>
+            <div><dt>お届け方法</dt><dd>置き配（指定の場所にお届け）</dd></div>
+            <div><dt>お届け担当</dt><dd>地上の配達員（サンタの使者）</dd></div>
+          </dl>
+          <p class="done-message">準備ができ次第、指定の場所にそっと置いておきます。どうぞお楽しみに！</p>
+        </div>
+        <p class="note center">このページは閉じていただいて大丈夫です。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 商品詳細モーダル ============ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-close aria-label="閉じる">×</button>
+      <div class="img-slot modal-img" id="modalImg"></div>
+      <div class="modal-body">
+        <p class="modal-price"><span class="price-num">1</span> サンタコイン <span class="price-off">セール価格</span></p>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <p class="modal-copy" id="modalCopy"></p>
+        <div class="qty-row">
+          <span>数量</span>
+          <div class="stepper">
+            <button type="button" id="modalMinus" aria-label="減らす">−</button>
+            <output id="modalQty">0</output>
+            <button type="button" id="modalPlus" aria-label="増やす">＋</button>
+          </div>
+        </div>
+        <p class="modal-remain">残り <b id="modalRemain">3</b> コイン</p>
+        <button class="btn btn-primary btn-block" type="button" data-close>買い物を続ける</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
