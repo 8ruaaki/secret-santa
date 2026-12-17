@@ -42,7 +42,7 @@
    * @param {string} src        画像パス（空ならプレースホルダー）
    * @param {string} fallback   プレースホルダーに出す文字（🎁 や番号）
    */
-  function fillImageSlot(slot, src, fallback) {
+  function fillImageSlot(slot, src, fallback, eager) {
     slot.innerHTML = '';
     slot.classList.remove('is-loaded');
     slot.classList.add('is-fallback');
@@ -54,7 +54,11 @@
     const img = new Image();
     img.alt = '';
     img.decoding = 'async';
-    img.loading = 'lazy';
+    if (eager) {
+      img.fetchPriority = 'high';
+    } else {
+      img.loading = 'lazy';
+    }
     img.addEventListener('load', () => {
       slot.classList.remove('is-fallback');
       slot.classList.add('is-loaded');
@@ -74,8 +78,22 @@
 
   function initStaticImages() {
     document.querySelectorAll('.img-slot[data-img]').forEach((slot) => {
-      fillImageSlot(slot, IMAGES[slot.dataset.img], slot.dataset.fallback);
+      const key = slot.dataset.img;
+      fillImageSlot(slot, IMAGES[key], slot.dataset.fallback, key === 'santaHero');
     });
+  }
+
+  /** 画面①を見ている間に商品画像を裏で先読みし、入店時の表示を即座にする */
+  function preloadShopImages() {
+    const start = () => {
+      PRODUCTS.forEach((p) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = p.imageUrl;
+      });
+    };
+    if (document.readyState === 'complete') setTimeout(start, 200);
+    else window.addEventListener('load', () => setTimeout(start, 200), { once: true });
   }
 
   // =====================================================================
@@ -505,6 +523,7 @@
   // ---------- 起動 ----------
   document.body.dataset.screen = 'screen-lp';
   initStaticImages();
+  preloadShopImages();
   renderHeader();
   startCountdown();
   bindEvents();
